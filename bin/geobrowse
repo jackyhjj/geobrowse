@@ -1,0 +1,4 @@
+#!/bin/sh
+# Usage: bin/geobrowse --city "West Jakarta" --proxy socks5://127.0.0.1:1080 [url]
+DIR="$(cd "$(dirname "$0")/.." && pwd)"
+exec "$DIR/node_modules/.bin/electron" "$DIR" "$@"

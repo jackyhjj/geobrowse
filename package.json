@@ -1,0 +1,22 @@
+{
+  "name": "geobrowse",
+  "productName": "GeoBrowse",
+  "version": "0.1.0",
+  "description": "Small Mac browser that looks like it is in a city you choose",
+  "main": "main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder --mac --arm64 --x64"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "dev.geobrowse.app",
+    "files": ["main.js", "src/**", "ui/**", "package.json"],
+    "mac": { "category": "public.app-category.productivity", "target": ["dmg", "zip"] }
+  }
+}

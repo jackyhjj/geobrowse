@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+  :root { color-scheme: light dark; --bg:#f3f3f3; --fg:#222; --field:#fff; --line:#ccc; --ok:#1a7f37; --warn:#b35900; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#2a2a2a; --fg:#eee; --field:#1c1c1c; --line:#444; --ok:#4ac26b; --warn:#ffa657; } }
+  * { box-sizing: border-box; }
+  html,body { margin:0; height:44px; overflow:hidden; background:var(--bg); color:var(--fg); font:13px -apple-system, system-ui, sans-serif; }
+  .bar { display:flex; gap:6px; align-items:center; height:44px; padding:0 8px; border-bottom:1px solid var(--line); }
+  button { border:0; background:transparent; color:var(--fg); font-size:16px; width:28px; height:28px; border-radius:6px; cursor:pointer; }
+  button:hover:not(:disabled) { background:var(--line); }
+  button:disabled { opacity:.35; }
+  input { flex:1; min-width:0; height:28px; border:1px solid var(--line); border-radius:6px; padding:0 10px; background:var(--field); color:var(--fg); font:inherit; }
+  .badge { white-space:nowrap; font-size:12px; padding:4px 8px; border-radius:6px; border:1px solid var(--line); cursor:pointer; }
+  .badge.on { color:var(--ok); } .badge.off { color:var(--warn); }
+  .err { position:fixed; inset:0; display:none; align-items:center; padding:0 12px; background:#b42318; color:#fff; font-size:12px; }
+</style></head>
+<body>
+<div class="bar">
+  <button id="back" title="Back">‹</button>
+  <button id="fwd" title="Forward">›</button>
+  <button id="reload" title="Reload">↻</button>
+  <input id="url" spellcheck="false" placeholder="Type URL and press Enter">
+  <span id="badge" class="badge" title="Open location check page"></span>
+</div>
+<div id="err" class="err"></div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  $('back').onclick = () => geo.nav('back');
+  $('fwd').onclick = () => geo.nav('forward');
+  $('reload').onclick = () => geo.nav('reload');
+  $('badge').onclick = () => geo.nav('check');
+  $('url').onkeydown = (e) => { if (e.key === 'Enter') geo.nav('go', e.target.value); };
+  $('url').onfocus = (e) => e.target.select();
+  let errTimer;
+  geo.onState((s) => {
+    if (document.activeElement !== $('url')) $('url').value = s.url;
+    $('back').disabled = !s.canBack;
+    $('fwd').disabled = !s.canForward;
+    $('badge').textContent = s.badge;
+    $('badge').className = 'badge ' + (s.proxyOn ? 'on' : 'off');
+    if (s.error) {
+      $('err').textContent = s.error; $('err').style.display = 'flex';
+      clearTimeout(errTimer); errTimer = setTimeout(() => $('err').style.display = 'none', 6000);
+    }
+  });
+</script>
+</body></html>

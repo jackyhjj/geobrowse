@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Location check</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fafafa; --fg:#1d1d1f; --mut:#6e6e73; --card:#fff; --line:#e3e3e3; --ok:#1a7f37; --bad:#b42318; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161616; --fg:#f2f2f2; --mut:#a1a1a6; --card:#222; --line:#333; --ok:#4ac26b; --bad:#ff7b72; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width:640px; margin:40px auto; padding:0 16px; }
+  h1 { font-size:22px; margin:0 0 4px; } p { color:var(--mut); margin:0 0 24px; }
+  dl { display:grid; grid-template-columns:max-content 1fr; gap:10px 20px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin:0; }
+  dt { color:var(--mut); } dd { margin:0; font-variant-numeric:tabular-nums; word-break:break-word; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+</style></head>
+<body><main>
+<h1>What websites see</h1>
+<p>Check this before you log in. IP country is what most student checks use.</p>
+<dl>
+  <dt>GPS</dt><dd id="gps">asking…</dd>
+  <dt>Time zone</dt><dd id="tz"></dd>
+  <dt>Local time</dt><dd id="time"></dd>
+  <dt>Language</dt><dd id="lang"></dd>
+  <dt>Public IP</dt><dd id="ip">checking…</dd>
+  <dt>IP location</dt><dd id="ipgeo">checking…</dd>
+</dl>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  $('tz').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  $('time').textContent = new Date().toString();
+  $('lang').textContent = navigator.languages.join(', ');
+  navigator.geolocation.getCurrentPosition(
+    (p) => { $('gps').textContent = `${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)} (±${Math.round(p.coords.accuracy)} m)`; },
+    (e) => { $('gps').textContent = 'error: ' + e.message; $('gps').className = 'bad'; },
+    { timeout: 10000 });
+  fetch('https://ipinfo.io/json').then((r) => r.json()).then((j) => {
+    $('ip').textContent = j.ip;
+    $('ipgeo').textContent = [j.city, j.region, j.country].filter(Boolean).join(', ') + (j.org ? ` — ${j.org}` : '');
+    // Green when IP time zone matches the faked one.
+    $('ipgeo').className = j.timezone === Intl.DateTimeFormat().resolvedOptions().timeZone ? 'ok' : 'bad';
+  }).catch((e) => {
+    $('ip').textContent = 'failed: ' + e.message + ' (proxy down?)'; $('ip').className = 'bad';
+    $('ipgeo').textContent = '—';
+  });
+</script>
+</body></html>
